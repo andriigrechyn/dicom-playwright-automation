@@ -1,0 +1,24 @@
+services:
+  orthanc:
+    image: orthancteam/orthanc:latest
+    container_name: dicom-test-server
+
+    ports:
+      - "127.0.0.1:8042:8042"
+      - "127.0.0.1:4242:4242"
+
+    environment:
+      ORTHANC_JSON: |
+        {
+          "Name": "DICOM Test Server",
+          "RemoteAccessAllowed": true,
+          "AuthenticationEnabled": false
+        }
+
+    volumes:
+      - orthanc-storage:/var/lib/orthanc/db
+
+    restart: unless-stopped
+
+volumes:
+  orthanc-storage:
