@@ -35,26 +35,28 @@ All test data is synthetic and generated specifically for this project. No real 
 
 ## Project Structure
 
+```text
 dicom-playwright-automation/
 ├── src/
-│   └── clients/
-│       └── orthanc.client.ts
+│   └── clients/                # Reusable API clients
+│       └── orthanc.client.ts   # Orthanc REST API wrapper
 ├── tests/
-│   └── api/
-│       ├── health.spec.ts
-│       ├── ingestion.spec.ts
-│       ├── hierarchy.spec.ts
-│       └── retrieval.spec.ts
+│   └── api/                    # API test suites
+│       ├── health.spec.ts      # Server availability and version
+│       ├── ingestion.spec.ts   # Upload, metadata, duplicates
+│       ├── hierarchy.spec.ts   # Patient > Study > Series > Instance
+│       └── retrieval.spec.ts   # Download and binary integrity
 ├── scripts/
-│   └── generate-dicom.py
+│   └── generate-dicom.py       # Synthetic DICOM generator
 ├── test-data/
-│   └── dicom/
+│   └── dicom/                  # Generated test files
 │       └── synthetic-test.dcm
-├── docker-compose.yml
-├── playwright.config.ts
-├── tsconfig.json
-├── package.json
+├── docker-compose.yml          # Orthanc test environment
+├── playwright.config.ts        # Playwright configuration
+├── tsconfig.json               # TypeScript configuration
+├── package.json                # Dependencies and npm scripts
 └── README.md
+```
 
 ## Implemented Features
 
