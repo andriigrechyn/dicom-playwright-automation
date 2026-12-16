@@ -179,6 +179,8 @@ npx playwright test tests/api/health.spec.ts
 npx playwright test tests/api/ingestion.spec.ts
 npx playwright test tests/api/hierarchy.spec.ts
 npx playwright test tests/api/retrieval.spec.ts
+npx playwright test tests/integration/dicom-echo.spec.ts
+npx playwright test tests/integration/dicom-store.spec.ts
 ```
 
 Run TypeScript validation:
@@ -207,18 +209,16 @@ npm run test:report
 | Negative API scenarios                  | Implemented |
 | DICOM parsing and metadata validation   | Implemented |
 | DIMSE C-ECHO                            | Implemented |
-| DIMSE C-STORE                           | Planned     |
+| DIMSE C-STORE                           | Implemented |
 | DICOMweb                                | Planned     |
 | CI/CD integration                       | Planned     |
-
-## Roadmap / To Do
 
 ## Roadmap / To Do
 
 - [X] **Negative API testing:** Validate malformed DICOM uploads, invalid payloads, and requests for nonexistent resources.
 - [X] **DICOM parsing and metadata validation:** Integrate `dicom-parser` to independently inspect DICOM headers and validate selected tags.
 - [X] **DIMSE C-ECHO testing:** Introduce DCMTK and automate DICOM association and connectivity verification.
-- [ ] **DIMSE C-STORE testing:** Automate DICOM instance transmission and validate successful storage.
+- [X] **DIMSE C-STORE testing:** Automate DICOM instance transmission and validate successful storage.
 - [ ] **DICOMweb testing:** Expand coverage to QIDO-RS, WADO-RS, and STOW-RS workflows.
 - [ ] **CI/CD integration:** Configure GitHub Actions to start Orthanc, execute automated tests, and publish test reports.
 
