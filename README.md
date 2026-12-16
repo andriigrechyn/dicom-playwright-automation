@@ -38,23 +38,30 @@ All test data is synthetic and generated specifically for this project. No real 
 ```text
 dicom-playwright-automation/
 ├── src/
-│   └── clients/                # Reusable API clients
-│       └── orthanc.client.ts   # Orthanc REST API wrapper
+│   ├── clients/                                 # Reusable API clients
+│   │   └── orthanc.client.ts                    # Orthanc REST API wrapper
+│   └── utils/                                   # Reusable utils
+│       └── dicom-parser.ts                      # Dicom perser
 ├── tests/
-│   └── api/                    # API test suites
-│       ├── health.spec.ts      # Server availability and version
-│       ├── ingestion.spec.ts   # Upload, metadata, duplicates
-│       ├── hierarchy.spec.ts   # Patient > Study > Series > Instance
-│       └── retrieval.spec.ts   # Download and binary integrity
+│   ├── api/                                     # API test suites
+│   │    ├── health.spec.ts                      # DICOM File Parsing
+│   │    ├── dicom-parser.spec.ts                # Server availability and version
+│   │    ├── ingestion.spec.ts                   # Upload, metadata, duplicates
+│   │    ├── hierarchy.spec.ts                   # Patient > Study > Series > Instance
+│   │    ├── retrieval.spec.ts                   # Download and binary integrity
+│   │    ├── negative.spec.spec.ts               # Negative tests
+│   │    └── metadata-cross-validation.spec.ts   # Metadata validation
+│   └── integration/
+│       └── dicom-echo.spec.ts                   # DICOM DIMSE Connectivity
 ├── scripts/
-│   └── generate-dicom.py       # Synthetic DICOM generator
+│   └── generate-dicom.py                       # Synthetic DICOM generator
 ├── test-data/
-│   └── dicom/                  # Generated test files
+│   └── dicom/                                  # Generated test files
 │       └── synthetic-test.dcm
-├── docker-compose.yml          # Orthanc test environment
-├── playwright.config.ts        # Playwright configuration
-├── tsconfig.json               # TypeScript configuration
-├── package.json                # Dependencies and npm scripts
+├── docker-compose.yml                          # Orthanc test environment
+├── playwright.config.ts                        # Playwright configuration
+├── tsconfig.json                               # TypeScript configuration
+├── package.json                                # Dependencies and npm scripts
 └── README.md
 ```
 
@@ -197,15 +204,21 @@ npm run test:report
 | Patient/Study/Series/Instance hierarchy | Implemented |
 | DICOM retrieval                         | Implemented |
 | Binary content integrity                | Implemented |
-| Negative API scenarios                  | Planned     |
-| DIMSE communication                     | Planned     |
+| Negative API scenarios                  | Implemented |
+| DICOM parsing and metadata validation   | Implemented |
+| DIMSE C-ECHO                            | Implemented |
+| DIMSE C-STORE                           | Planned     |
+| DICOMweb                                | Planned     |
 | CI/CD integration                       | Planned     |
 
 ## Roadmap / To Do
 
-- [ ] **Negative API testing:** Validate malformed DICOM uploads, invalid payloads, and requests for nonexistent resources.
-- [ ] **DICOM parsing and metadata validation:** Integrate `dicom-parser` to independently inspect DICOM headers and validate selected tags.
-- [ ] **DIMSE protocol testing:** Introduce DCMTK to automate DICOM connectivity and storage operations such as C-ECHO and C-STORE.
+## Roadmap / To Do
+
+- [X] **Negative API testing:** Validate malformed DICOM uploads, invalid payloads, and requests for nonexistent resources.
+- [X] **DICOM parsing and metadata validation:** Integrate `dicom-parser` to independently inspect DICOM headers and validate selected tags.
+- [X] **DIMSE C-ECHO testing:** Introduce DCMTK and automate DICOM association and connectivity verification.
+- [ ] **DIMSE C-STORE testing:** Automate DICOM instance transmission and validate successful storage.
 - [ ] **DICOMweb testing:** Expand coverage to QIDO-RS, WADO-RS, and STOW-RS workflows.
 - [ ] **CI/CD integration:** Configure GitHub Actions to start Orthanc, execute automated tests, and publish test reports.
 
