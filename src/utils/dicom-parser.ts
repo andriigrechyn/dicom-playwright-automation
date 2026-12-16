@@ -21,3 +21,45 @@ export function parseDicomFile(buffer: Buffer) {
     pixelData: dataSet.elements.x7fe00010,
   };
 }
+
+
+export function extractDicomFromMultipart(responseBuffer: Buffer): Buffer {
+  const headerSeparator = Buffer.from('\r\n\r\n');
+  const headerEnd = responseBuffer.indexOf(headerSeparator);
+
+  if (headerEnd === -1) {
+    throw new Error('Invalid multipart response: MIME headers not found');
+  }
+
+  const headers = responseBuffer
+    .subarray(0, headerEnd)
+    .toString('ascii');
+
+  const contentType = headers.match(/^Content-Type:\s*(.+)$/im)?.[1];
+
+  if (!contentType?.toLowerCase().startsWith('application/dicom')) {
+    throw new Error(`Unexpected MIME part content type: ${contentType ?? 'missing'}`);
+  }
+
+  const contentLengthHeader = headers.match(/^Content-Length:\s*(\d+)$/im);
+
+  if (!contentLengthHeader) {
+    throw new Error('MIME part Content-Length header is missing');
+  }
+
+  const contentLength = Number(contentLengthHeader[1]);
+  const payloadStart = headerEnd + headerSeparator.length;
+  const payloadEnd = payloadStart + contentLength;
+
+  if (responseBuffer.length < payloadEnd) {
+    throw new Error('Multipart response contains an incomplete DICOM payload');
+  }
+
+  const dicomBuffer = responseBuffer.subarray(payloadStart, payloadEnd);
+
+  if (dicomBuffer.toString('ascii', 128, 132) !== 'DICM') {
+    throw new Error('Extracted payload is not a valid DICOM Part 10 file');
+  }
+
+  return Buffer.from(dicomBuffer);
+}

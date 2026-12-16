@@ -50,9 +50,12 @@ dicom-playwright-automation/
 │   │    ├── hierarchy.spec.ts                   # Patient > Study > Series > Instance
 │   │    ├── retrieval.spec.ts                   # Download and binary integrity
 │   │    ├── negative.spec.spec.ts               # Negative tests
-│   │    └── metadata-cross-validation.spec.ts   # Metadata validation
+│   │    ├── metadata-cross-validation.spec.ts   # Metadata validation
+│   │    ├── dicomweb-qido.spec.ts
+│   │    └── dicomweb-wado.spec.ts
 │   └── integration/
-│       └── dicom-echo.spec.ts                   # DICOM DIMSE Connectivity
+│       ├── dicom-echo.spec.ts                   # DICOM DIMSE Connectivity
+│       └── dicom-store.spec.ts
 ├── scripts/
 │   └── generate-dicom.py                       # Synthetic DICOM generator
 ├── test-data/
@@ -88,14 +91,65 @@ dicom-playwright-automation/
 - Compare original and retrieved file sizes.
 - Verify binary equality to detect unintended content changes.
 
+### 5. Negative API Testing
+- Validate rejection of malformed DICOM uploads.
+- Verify expected error responses for nonexistent instances.
+- Validate error handling for nonexistent DICOM file retrieval.
+
+### 6. Independent DICOM Parsing and Metadata Validation
+- Integrate dicom-parser to independently parse DICOM files.
+- Extract patient, study, series, and instance metadata.
+- Validate image dimensions and pixel data presence.
+- Cross-validate selected DICOM attributes against Orthanc metadata.
+
+### 7. DICOM DIMSE Integration Testing
+- Use DCMTK to establish DICOM associations.
+- Automate C-ECHO connectivity verification.
+- Automate C-STORE transmission of a DICOM instance.
+- Verify successful storage and validate the stored instance metadata through Orthanc.
+
+### 8. DICOMweb Testing
+
+### QIDO-RS — Query based on ID for DICOM Objects
+
+- Retrieve studies using the DICOMweb endpoint.
+- Validate DICOM JSON response format and metadata.
+- Filter studies by Patient ID.
+- Verify empty search results for unknown Patient IDs.
+
+### WADO-RS — Web Access to DICOM Objects
+
+- Retrieve individual DICOM instances using Study, Series, and SOP Instance UIDs.
+- Validate multipart response content type.
+- Extract the DICOM payload from the multipart response.
+- Independently parse and validate retrieved metadata.
+- Verify byte-for-byte integrity against the original DICOM fixture.
+- Validate HTTP 404 behavior for nonexistent instances.
+
+
+
 ## Prerequisites
 
 Install the following tools:
 
 - [Node.js](https://nodejs.org/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- Python 3
+- [Python 3](https://www.python.org/)
+- [DCMTK](https://dcmtk.org/)
 - Git
+
+On macOS, DCMTK can be installed using Homebrew:
+
+```bash
+brew install dcmtk
+```
+
+Verify the installation:
+
+```bash
+echoscu --version
+storescu --version
+```
 
 ## Setup and Installation
 
@@ -179,6 +233,12 @@ npx playwright test tests/api/health.spec.ts
 npx playwright test tests/api/ingestion.spec.ts
 npx playwright test tests/api/hierarchy.spec.ts
 npx playwright test tests/api/retrieval.spec.ts
+npx playwright test tests/api/negative.spec.ts
+npx playwright test tests/api/dicom-parser.spec.ts
+npx playwright test tests/api/metadata-cross-validation.spec.ts
+npx playwright test tests/api/dicomweb-qido.spec.ts
+npx playwright test tests/api/dicomweb-wado.spec.ts
+
 npx playwright test tests/integration/dicom-echo.spec.ts
 npx playwright test tests/integration/dicom-store.spec.ts
 ```
@@ -210,7 +270,8 @@ npm run test:report
 | DICOM parsing and metadata validation   | Implemented |
 | DIMSE C-ECHO                            | Implemented |
 | DIMSE C-STORE                           | Implemented |
-| DICOMweb                                | Planned     |
+| DICOMweb QIDO-RS                        | Implemented |
+| DICOMweb WADO-RS                        | Implemented |
 | CI/CD integration                       | Planned     |
 
 ## Roadmap / To Do
@@ -221,14 +282,23 @@ npm run test:report
 - [X] **DIMSE C-STORE testing:** Automate DICOM instance transmission and validate successful storage.
 - [ ] **DICOMweb testing:** Expand coverage to QIDO-RS, WADO-RS, and STOW-RS workflows.
 - [ ] **CI/CD integration:** Configure GitHub Actions to start Orthanc, execute automated tests, and publish test reports.
+- [ ] **Automated test reporting in CI/CD.:**
 
 ## Scope and Limitations
 
 This is a learning and demonstration project focused on backend test automation fundamentals for medical imaging systems.
 
-The current implementation uses Orthanc's REST API and a synthetic Secondary Capture DICOM object. It does not yet implement DIMSE, DICOMweb, clinical imaging validation, or production PACS testing.
+The current implementation uses Orthanc as the system under test and a synthetic Secondary Capture DICOM object. It demonstrates selected REST API, DIMSE, and DICOMweb workflows.
 
-The roadmap reflects planned work, not currently implemented functionality.
+It does not currently cover:
+
+- STOW-RS storage workflows.
+- Clinical image interpretation or diagnostic image validation.
+- Multiple imaging modalities and complex transfer syntax scenarios.
+- Production PACS interoperability or performance testing.
+- Automated CI/CD execution.
+
+The project uses a small synthetic image fixture and is not intended to represent the complexity of a production medical imaging environment.
 
 ---
 

@@ -12,7 +12,14 @@ services:
         {
           "Name": "DICOM Test Server",
           "RemoteAccessAllowed": true,
-          "AuthenticationEnabled": false
+          "AuthenticationEnabled": false,
+          "DicomWeb": {
+            "Enable": true,
+            "Root": "/dicom-web/",
+            "EnableWado": true,
+            "EnableQido": true,
+            "EnableStow": true
+          }
         }
 
     volumes:
