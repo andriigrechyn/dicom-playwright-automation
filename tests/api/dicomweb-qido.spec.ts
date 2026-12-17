@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 
 interface DicomJsonAttribute {
   vr: string;
@@ -10,6 +12,27 @@ interface DicomStudy {
 }
 
 test.describe('DICOMweb QIDO-RS Study Search', () => {
+  test.beforeEach(async ({ request }) => {
+    const dicomPath = path.resolve(
+      process.cwd(),
+      'test-data/dicom/synthetic-test.dcm'
+    );
+
+    const dicomBuffer = await readFile(dicomPath);
+
+    const uploadResponse = await request.post('/instances', {
+      data: dicomBuffer,
+      headers: {
+        'Content-Type': 'application/dicom',
+      },
+    });
+
+    expect(uploadResponse.status()).toBe(200);
+
+    const uploadResult = await uploadResponse.json();
+    expect(['Success', 'AlreadyStored']).toContain(uploadResult.Status);
+  });
+
   test('should retrieve studies and validate DICOM JSON metadata', async ({ request }) => {
     const response = await request.get('/dicom-web/studies');
 
@@ -20,15 +43,11 @@ test.describe('DICOMweb QIDO-RS Study Search', () => {
 
     const studies: DicomStudy[] = await response.json();
 
-    expect(studies.length).toBeGreaterThan(0);
-
     const study = studies.find(
-      (item) =>
-        item['00100020']?.Value?.[0] === 'SYNTHETIC-001'
+      (item) => item['00100020']?.Value?.[0] === 'SYNTHETIC-001'
     );
 
     expect(study).toBeDefined();
-
     expect(study?.['00100020']?.vr).toBe('LO');
     expect(study?.['00100010']?.Value?.[0]).toEqual({
       Alphabetic: 'TEST^PATIENT',
