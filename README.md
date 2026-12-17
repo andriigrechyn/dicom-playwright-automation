@@ -163,13 +163,15 @@ The CI workflow:
 - Waits for Orthanc to become available before executing tests.
 - Runs TypeScript type checking.
 - Executes the complete Playwright API and integration test suite.
-- Uploads Playwright HTML reports and test results as workflow artifacts.
+- Uploads Playwright HTML reports and test results as GitHub Actions artifacts.
 
-The workflow uses a fresh Orthanc environment rather than relying on previously stored local data. Tests establish their required data prerequisites to support repeatable execution.
+The CI environment starts with a clean Orthanc database. Tests establish their own prerequisites instead of relying on previously stored DICOM instances. This helps make test execution reproducible and independent of local database state.
+
+CI validation: The GitHub Actions workflow has completed successfully, with the full test suite passing on a hosted Ubuntu runner.
 
 Workflow configuration: `.github/workflows/ci.yml`
 
-GitHub Actions execution is currently undergoing initial hosted-runner validation.
+Workflow executions can be viewed in [GitHub Actions](https://github.com/andriigrechyn/dicom-playwright-automation/actions).
 
 ## Prerequisites
 
@@ -328,17 +330,7 @@ npm run test:report
 | DICOMweb QIDO-RS                        | Implemented |
 | DICOMweb WADO-RS                        | Implemented |
 | DICOMweb STOW-RS                        | Implemented |
-| GitHub Actions workflow                 | Configured; hosted-runner validation in progress |
-
-## Roadmap / To Do
-
-- [x] **Negative API testing:** Validate malformed DICOM uploads, invalid payloads, and requests for nonexistent resources.
-- [x] **DICOM parsing and metadata validation:** Integrate `dicom-parser` to independently inspect DICOM headers and validate selected tags.
-- [x] **DIMSE C-ECHO testing:** Introduce DCMTK and automate DICOM association and connectivity verification.
-- [x] **DIMSE C-STORE testing:** Automate DICOM instance transmission and validate successful storage.
-- [x] **DICOMweb testing:** Implement QIDO-RS, WADO-RS, and STOW-RS workflows.
-- [x] **CI/CD configuration:** Configure GitHub Actions to provision Orthanc, install dependencies, execute automated tests, and publish reports.
-- [ ] **CI/CD validation:** Verify successful execution of the complete test suite on GitHub-hosted runners.
+| GitHub Actions workflow                 | Implemented |
 
 ## Scope and Limitations
 
