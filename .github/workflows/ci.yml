@@ -1,0 +1,77 @@
+name: DICOM Automation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run DICOM API and Integration Tests
+    runs-on: ubuntu-latest
+
+    env:
+      ORTHANC_URL: http://127.0.0.1:8042
+      DICOM_HOST: 127.0.0.1
+      DICOM_PORT: "4242"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Install DCMTK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dcmtk
+
+      - name: Start Orthanc
+        run: docker compose up -d
+
+      - name: Wait for Orthanc readiness
+        run: |
+          for i in {1..30}; do
+            if curl --fail --silent "$ORTHANC_URL/system" > /dev/null; then
+              echo "Orthanc is ready."
+              exit 0
+            fi
+            echo "Waiting for Orthanc... ($i/30)"
+            sleep 2
+          done
+
+          echo "Orthanc failed to become ready."
+          docker compose logs
+          exit 1
+
+      - name: TypeScript type checking
+        run: npm run typecheck
+
+      - name: Run Playwright tests
+        run: npm test
+
+      - name: Upload Playwright reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+      - name: Collect Orthanc logs
+        if: failure()
+        run: docker compose logs
